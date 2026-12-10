@@ -20,6 +20,7 @@ function EntryRow({ entry }: { entry: RepertoireEntry }) {
                 <ThemedText type="defaultSemiBold">{tag.title}</ThemedText>
                 <ThemedText style={styles.details}>
                     {formatKey(tag.key)} · {tag.parts} parts
+                    {tag.removed && " · No longer on barbershoptags.com"}
                 </ThemedText>
                 <ThemedText style={styles.sung}>Sung: {sungParts.join(", ")}</ThemedText>
             </Pressable>

@@ -45,6 +45,8 @@ export interface Tag {
     lyrics: string | null;
     /** Null when barbershoptags.com has no sheet music for the Tag, or only in a format the app can't show. */
     sheetMusic: SheetMusic | null;
+    /** True when barbershoptags.com no longer has the Tag, and it is shown from the copy on the device. */
+    removed: boolean;
 }
 
 const IMAGE_TYPES = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
@@ -75,6 +77,7 @@ export function parseTagResponse(xml: string): Tag | null {
         parts: Number(tag.Parts),
         lyrics: text(tag.Lyrics),
         sheetMusic: readSheetMusic(tag.SheetMusic),
+        removed: false,
     };
 }
 

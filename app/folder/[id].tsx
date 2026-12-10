@@ -27,6 +27,7 @@ function TagRow({
                     <ThemedText type="defaultSemiBold">{tag.title}</ThemedText>
                     <ThemedText style={{ color: palette.mutedText }}>
                         {formatKey(tag.key)} · {tag.parts} parts
+                        {tag.removed && " · No longer on barbershoptags.com"}
                     </ThemedText>
                 </Pressable>
             </Link>
