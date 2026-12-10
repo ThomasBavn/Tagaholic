@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/ThemedText";
-import { Colors } from "@/constants/Colors";
 import type { PartCount, SearchOrder } from "@/core";
+import { usePalette } from "@/hooks/usePalette";
 
 const PART_COUNTS: { value: PartCount; label: string }[] = [
     { value: 4, label: "4" },
@@ -27,15 +27,20 @@ function Choice<T>({
     value: T;
     onChange: (value: T) => void;
 }) {
+    const palette = usePalette();
     return (
         <View style={styles.group} accessibilityRole="radiogroup" accessibilityLabel={label}>
-            <ThemedText style={styles.label}>{label}</ThemedText>
+            <ThemedText style={[styles.label, { color: palette.mutedText }]}>{label}</ThemedText>
             {options.map((option) => {
                 const selected = option.value === value;
                 return (
                     <Pressable
                         key={option.label}
-                        style={[styles.chip, selected && styles.chipSelected]}
+                        style={[
+                            styles.chip,
+                            { borderColor: palette.accent },
+                            selected && { backgroundColor: palette.accent },
+                        ]}
                         onPress={() => {
                             if (!selected) onChange(option.value);
                         }}
@@ -43,7 +48,9 @@ function Choice<T>({
                         accessibilityLabel={option.label}
                         accessibilityState={{ checked: selected }}
                     >
-                        <ThemedText style={[styles.chipText, selected && styles.chipTextSelected]}>
+                        <ThemedText
+                            style={[styles.chipText, selected && { color: palette.onAccent }]}
+                        >
                             {option.label}
                         </ThemedText>
                     </Pressable>
@@ -87,23 +94,15 @@ const styles = StyleSheet.create({
     },
     label: {
         width: 64,
-        opacity: 0.7,
     },
     chip: {
         borderWidth: 1,
-        borderColor: Colors.light.tint,
         borderRadius: 16,
         paddingHorizontal: 12,
         paddingVertical: 4,
     },
-    chipSelected: {
-        backgroundColor: Colors.light.tint,
-    },
     chipText: {
         fontSize: 14,
         lineHeight: 20,
-    },
-    chipTextSelected: {
-        color: "#fff",
     },
 });
