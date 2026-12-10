@@ -15,7 +15,6 @@ import { SearchOptions } from "@/components/SearchOptions";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import { Colors } from "@/constants/Colors";
 import {
     hasNextPage,
     type PartCount,
@@ -24,25 +23,30 @@ import {
     type SearchRequest,
 } from "@/core";
 import { core } from "@/core/app";
+import { usePalette } from "@/hooks/usePalette";
 
 function TagRow({ tag }: { tag: SearchHit }) {
+    const palette = usePalette();
     return (
         <Link href={{ pathname: "/tag/[id]", params: { id: tag.id } }} asChild>
-            <Pressable style={styles.row} accessibilityRole="link">
+            <Pressable
+                style={[styles.row, { borderBottomColor: palette.border }]}
+                accessibilityRole="link"
+            >
                 <View style={styles.rowText}>
                     <ThemedText type="defaultSemiBold">{tag.title}</ThemedText>
-                    <ThemedText style={styles.details}>
+                    <ThemedText style={{ color: palette.mutedText }}>
                         {formatKey(tag.key)} · {tag.parts} parts · ★ {tag.rating.toFixed(1)}
                     </ThemedText>
                 </View>
                 {tag.inRepertoire && (
                     <View accessible accessibilityLabel="In Repertoire">
-                        <IconSymbol name="music.note.list" size={22} color={Colors.light.tint} />
+                        <IconSymbol name="music.note.list" size={22} color={palette.accent} />
                     </View>
                 )}
                 {tag.bookmarked && (
                     <View accessible accessibilityLabel="Bookmarked">
-                        <IconSymbol name="bookmark.fill" size={22} color={Colors.light.tint} />
+                        <IconSymbol name="bookmark.fill" size={22} color={palette.accent} />
                     </View>
                 )}
             </Pressable>
@@ -53,6 +57,7 @@ function TagRow({ tag }: { tag: SearchHit }) {
 type Status = "idle" | "searching" | "failed" | "loadingMore" | "moreFailed" | "done";
 
 export default function SearchScreen() {
+    const palette = usePalette();
     const [text, setText] = useState("");
     const [parts, setParts] = useState<PartCount>(4);
     const [sortBy, setSortBy] = useState<SearchOrder>("rating");
@@ -157,8 +162,18 @@ export default function SearchScreen() {
             <SafeAreaView style={styles.container}>
                 <View style={styles.searchBar}>
                     <TextInput
-                        style={styles.input}
+                        style={[
+                            styles.input,
+                            {
+                                color: palette.text,
+                                backgroundColor: palette.surface,
+                                borderColor: palette.border,
+                            },
+                        ]}
                         placeholder="Title or lyrics"
+                        placeholderTextColor={palette.mutedText}
+                        selectionColor={palette.accent}
+                        cursorColor={palette.accent}
                         value={text}
                         onChangeText={setText}
                         onSubmitEditing={() => search()}
@@ -166,11 +181,11 @@ export default function SearchScreen() {
                         autoCorrect={false}
                     />
                     <Pressable
-                        style={styles.button}
+                        style={[styles.button, { backgroundColor: palette.accent }]}
                         onPress={() => search()}
                         accessibilityRole="button"
                     >
-                        <ThemedText style={styles.buttonText}>Search</ThemedText>
+                        <ThemedText style={{ color: palette.onAccent }}>Search</ThemedText>
                     </Pressable>
                 </View>
                 <SearchOptions
@@ -180,13 +195,13 @@ export default function SearchScreen() {
                     onChangeSortBy={changeSortBy}
                 />
 
-                {status === "searching" && <ActivityIndicator style={styles.status} />}
+                {status === "searching" && <ActivityIndicator style={styles.status} color={palette.accent} />}
                 {status === "failed" && (
                     <View style={styles.status}>
                         <ThemedText type="defaultSemiBold">
                             Can&apos;t reach barbershoptags.com
                         </ThemedText>
-                        <ThemedText>
+                        <ThemedText style={{ color: palette.mutedText }}>
                             You may be offline, or the site may be down. Check your connection
                             and try again.
                         </ThemedText>
@@ -201,7 +216,7 @@ export default function SearchScreen() {
                         onEndReachedThreshold={0.5}
                         ListHeaderComponent={
                             available > 0 ? (
-                                <ThemedText style={styles.count}>
+                                <ThemedText style={[styles.count, { color: palette.mutedText }]}>
                                     {available === 1 ? "1 Tag found" : `${available} Tags found`}
                                 </ThemedText>
                             ) : undefined
@@ -209,7 +224,7 @@ export default function SearchScreen() {
                         ListEmptyComponent={
                             <View style={styles.status}>
                                 <ThemedText type="defaultSemiBold">No Tags found</ThemedText>
-                                <ThemedText>
+                                <ThemedText style={{ color: palette.mutedText }}>
                                     {parts === "any"
                                         ? `Nothing matches “${query}”. Try other words.`
                                         : `No ${parts}-part Tags match “${query}”. Try other words or another number of parts.`}
@@ -218,14 +233,14 @@ export default function SearchScreen() {
                         }
                         ListFooterComponent={
                             status === "loadingMore" ? (
-                                <ActivityIndicator style={styles.status} />
+                                <ActivityIndicator style={styles.status} color={palette.accent} />
                             ) : status === "moreFailed" ? (
                                 <Pressable
                                     style={styles.status}
                                     onPress={loadNextPage}
                                     accessibilityRole="button"
                                 >
-                                    <ThemedText>
+                                    <ThemedText style={{ color: palette.accent }}>
                                         Couldn&apos;t load more Tags. Tap to try again.
                                     </ThemedText>
                                 </Pressable>
@@ -250,20 +265,15 @@ const styles = StyleSheet.create({
     input: {
         flex: 1,
         borderWidth: 1,
-        borderColor: "#ccc",
         borderRadius: 8,
         paddingHorizontal: 12,
         paddingVertical: 8,
         fontSize: 16,
     },
     button: {
-        backgroundColor: Colors.light.tint,
         borderRadius: 8,
         paddingHorizontal: 16,
         justifyContent: "center",
-    },
-    buttonText: {
-        color: "#fff",
     },
     status: {
         gap: 4,
@@ -272,7 +282,6 @@ const styles = StyleSheet.create({
     count: {
         paddingHorizontal: 16,
         paddingBottom: 8,
-        opacity: 0.6,
     },
     row: {
         flexDirection: "row",
@@ -281,12 +290,8 @@ const styles = StyleSheet.create({
         paddingHorizontal: 16,
         paddingVertical: 12,
         borderBottomWidth: StyleSheet.hairlineWidth,
-        borderBottomColor: "#ccc",
     },
     rowText: {
         flex: 1,
-    },
-    details: {
-        opacity: 0.7,
     },
 });
