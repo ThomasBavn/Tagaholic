@@ -10,9 +10,9 @@ import { SheetMusicViewer } from "@/components/SheetMusicViewer";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
 import { IconSymbol } from "@/components/ui/IconSymbol";
-import { Colors } from "@/constants/Colors";
 import { partsOf, type Part, type Tag } from "@/core";
 import { core } from "@/core/app";
+import { usePalette } from "@/hooks/usePalette";
 
 /** The Tag page: a stack screen any tab can open with `/tag/<id>`. */
 export default function TagScreen() {
@@ -26,6 +26,7 @@ export default function TagScreen() {
     const tag = current && "tag" in current ? current.tag : null;
     const failed = current !== null && "failed" in current;
     const insets = useSafeAreaInsets();
+    const palette = usePalette();
     // Like the outcome, remembers which id it belongs to.
     const [bookmark, setBookmark] = useState<{ id: string; bookmarked: boolean } | null>(null);
     const bookmarked = bookmark?.id === id ? bookmark.bookmarked : null;
@@ -110,9 +111,11 @@ export default function TagScreen() {
                     { paddingLeft: insets.left, paddingRight: insets.right },
                 ]}
             >
-                {!tag && !failed && <ActivityIndicator style={styles.status} />}
+                {!tag && !failed && (
+                    <ActivityIndicator style={styles.status} color={palette.accent} />
+                )}
                 {failed && (
-                    <ThemedText style={styles.status}>
+                    <ThemedText style={[styles.status, { color: palette.mutedText }]}>
                         This Tag couldn&apos;t be opened. Please try again.
                     </ThemedText>
                 )}
@@ -145,6 +148,8 @@ export default function TagScreen() {
 }
 
 function AddToFolderButton({ onPress }: { onPress: () => void }) {
+    const palette = usePalette();
+
     return (
         <Pressable
             onPress={onPress}
@@ -152,7 +157,7 @@ function AddToFolderButton({ onPress }: { onPress: () => void }) {
             accessibilityRole="button"
             accessibilityLabel="Add to folder…"
         >
-            <IconSymbol name="folder.badge.plus" size={26} color={Colors.light.tint} />
+            <IconSymbol name="folder.badge.plus" size={26} color={palette.accent} />
         </Pressable>
     );
 }
@@ -164,6 +169,8 @@ function BookmarkButton({
     bookmarked: boolean;
     onPress: () => void;
 }) {
+    const palette = usePalette();
+
     return (
         <Pressable
             onPress={onPress}
@@ -175,7 +182,7 @@ function BookmarkButton({
             <IconSymbol
                 name={bookmarked ? "bookmark.fill" : "bookmark"}
                 size={26}
-                color={Colors.light.tint}
+                color={palette.accent}
             />
         </Pressable>
     );
