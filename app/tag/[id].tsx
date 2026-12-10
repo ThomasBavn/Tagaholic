@@ -116,6 +116,12 @@ export default function TagScreen() {
                         This Tag couldn&apos;t be opened. Please try again.
                     </ThemedText>
                 )}
+                {tag?.removed && (
+                    <ThemedText style={styles.removed}>
+                        This Tag is no longer on barbershoptags.com. You&apos;re seeing the copy
+                        saved on this device.
+                    </ThemedText>
+                )}
                 {tag && sungParts && (
                     // Shown once the Tag has opened, since Sung Parts are marked on the saved copy.
                     <PartChips
@@ -190,6 +196,10 @@ const styles = StyleSheet.create({
     },
     status: {
         padding: 16,
+    },
+    removed: {
+        paddingHorizontal: 16,
+        paddingTop: 8,
     },
     pitch: {
         position: "absolute",
