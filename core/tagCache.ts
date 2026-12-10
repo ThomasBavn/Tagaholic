@@ -67,13 +67,17 @@ export class TagCache {
         return this.withCachedSheetMusic(tag, file);
     }
 
-    /** Opens a cached Tag without barbershoptags.com, or returns null when it was never cached. */
-    reopen(id: number): Promise<Tag | null> {
+    /**
+     * Opens a cached Tag without barbershoptags.com, or returns null when it was never cached.
+     * Given `removed`, first marks it as no longer on barbershoptags.com.
+     */
+    reopen(id: number, { removed = false }: { removed?: boolean } = {}): Promise<Tag | null> {
         return this.change(async () => {
             const stored = await this.read(id);
             if (!stored) return null;
-            await this.write({ ...stored, lastOpenedAt: this.clock.now() });
-            return this.withCachedSheetMusic(stored.tag, stored.sheetMusicFile ?? null);
+            const tag = removed ? { ...stored.tag, removed: true } : stored.tag;
+            await this.write({ ...stored, tag, lastOpenedAt: this.clock.now() });
+            return this.withCachedSheetMusic(tag, stored.sheetMusicFile ?? null);
         });
     }
 
@@ -111,7 +115,10 @@ export class TagCache {
 
     private async read(id: number): Promise<StoredTag | null> {
         const json = await this.store.get(storeKey(id));
-        return json === null ? null : (JSON.parse(json) as StoredTag);
+        if (json === null) return null;
+        const stored = JSON.parse(json) as StoredTag;
+        // Tags cached before removed Tags were noticed were all on barbershoptags.com.
+        return { ...stored, tag: { ...stored.tag, removed: stored.tag.removed ?? false } };
     }
 
     private async write(stored: StoredTag): Promise<void> {

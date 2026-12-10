@@ -51,6 +51,7 @@ export interface Core {
      * Fetches a Tag for the Tag page, caches it and its sheet music on the device, and records
      * when it was opened. The sheet music URL points at the copy on the device when there is one.
      * When barbershoptags.com can't be reached, opens the copy cached on the device instead.
+     * When barbershoptags.com no longer has the Tag, opens the cached copy marked as removed.
      */
     openTag(id: number): Promise<Tag>;
     /**
@@ -150,6 +151,8 @@ export function createCore({ tagSource, store, fileStore, clock }: Ports): Core 
                 });
             }
             if (!tag) {
+                const cached = await tagCache.reopen(id, { removed: true });
+                if (cached) return cached;
                 throw new Error(`Tag ${id} isn't on barbershoptags.com`);
             }
             return tagCache.refresh(tag);

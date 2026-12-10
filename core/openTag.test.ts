@@ -27,6 +27,7 @@ describe("Opening a Tag", () => {
             parts: 4,
             lyrics: "There's a million stars in the skies. None shine brighter than your eyes.",
             sheetMusic: { url: sheetMusicUrl(2462), format: "image" },
+            removed: false,
         });
     });
 

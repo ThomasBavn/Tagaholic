@@ -12,6 +12,10 @@ _Avoid_: User, member
 A short barbershop arrangement, usually the ending of a song, as published on barbershoptags.com and identified by its barbershoptags.com id. Different versions of the same title are different Tags.
 _Avoid_: Song, arrangement, version
 
+**Removed**:
+A Tag is **Removed** when barbershoptags.com no longer returns it. The Singer still sees it, from the copy saved on the device, in their Folders and Repertoire, marked as no longer available. It stops being Removed if barbershoptags.com returns it again.
+_Avoid_: Deleted, unavailable, missing
+
 **Part**:
 One voice in a Tag. A Tag has as many Parts as its part count: Tenor, Lead, Baritone and Bass, then a 5th Part, 6th Part and so on. A 3-part Tag has a 1st, 2nd and 3rd Part instead.
 _Avoid_: Voice, Bari, line, Tenor 2
