@@ -2,14 +2,24 @@ import { ThemeProvider } from "expo-router/react-navigation";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "react-native-reanimated";
 
 import { navigationTheme } from "@/constants/Colors";
+import { core } from "@/core/app";
 import { useResolvedColorScheme } from "@/hooks/usePalette";
 
 export default function RootLayout() {
     const colorScheme = useResolvedColorScheme();
+
+    useEffect(() => {
+        core.cleanUpCache().catch((error: unknown) => {
+            // Old Tags stay on the device until the next start; nothing the Singer needs to see.
+            console.warn("Couldn't clean up the Tag cache", error);
+        });
+    }, []);
+
     const [loaded] = useFonts({
         SpaceMono: require("../assets/fonts/SpaceMono-Regular.ttf"),
     });

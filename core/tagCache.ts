@@ -16,9 +16,17 @@ interface StoredTag extends CachedTag {
 }
 
 const storeKey = (id: number) => `tag:${id}`;
+/** The ids of every cached Tag, since the Store can't list its keys. */
+const IDS_KEY = "tagCache:ids";
 
 /** The Tags the Singer has opened, cached on the device with their sheet music. */
 export class TagCache {
+    /**
+     * Changes wait for the one before, so that cleaning up when the app starts can't remove a
+     * Tag the Singer is opening, or lose it from the list of cached Tags.
+     */
+    private changes: Promise<unknown> = Promise.resolve();
+
     constructor(
         private readonly store: Store,
         private readonly fileStore: FileStore,
@@ -35,7 +43,11 @@ export class TagCache {
      * Caches a Tag fresh from barbershoptags.com, downloading its sheet music again so that
      * changes reach the device. Returns the Tag with its sheet music shown from the device when it can be.
      */
-    async refresh(tag: Tag): Promise<Tag> {
+    refresh(tag: Tag): Promise<Tag> {
+        return this.change(() => this.applyRefresh(tag));
+    }
+
+    private async applyRefresh(tag: Tag): Promise<Tag> {
         const stored = await this.read(tag.id);
         const oldFile = stored?.sheetMusicFile ?? null;
         let file: string | null = null;
@@ -56,11 +68,45 @@ export class TagCache {
     }
 
     /** Opens a cached Tag without barbershoptags.com, or returns null when it was never cached. */
-    async reopen(id: number): Promise<Tag | null> {
-        const stored = await this.read(id);
-        if (!stored) return null;
-        await this.write({ ...stored, lastOpenedAt: this.clock.now() });
-        return this.withCachedSheetMusic(stored.tag, stored.sheetMusicFile ?? null);
+    reopen(id: number): Promise<Tag | null> {
+        return this.change(async () => {
+            const stored = await this.read(id);
+            if (!stored) return null;
+            await this.write({ ...stored, lastOpenedAt: this.clock.now() });
+            return this.withCachedSheetMusic(stored.tag, stored.sheetMusicFile ?? null);
+        });
+    }
+
+    /**
+     * Removes cached Tags, with their sheet music, that were last opened before the cutoff,
+     * except those `keep` says to keep.
+     */
+    evict(openedBefore: number, keep: (id: number) => boolean): Promise<void> {
+        return this.change(async () => {
+            const kept: number[] = [];
+            for (const id of await this.ids()) {
+                const stored = await this.read(id);
+                if (!stored) continue;
+                if (keep(id) || stored.lastOpenedAt >= openedBefore) {
+                    kept.push(id);
+                    continue;
+                }
+                if (stored.sheetMusicFile) await this.removeFile(stored.sheetMusicFile);
+                await this.store.remove(storeKey(id));
+            }
+            await this.store.set(IDS_KEY, JSON.stringify(kept));
+        });
+    }
+
+    private change<T>(apply: () => Promise<T>): Promise<T> {
+        const change = this.changes.then(apply);
+        this.changes = change.catch(() => undefined);
+        return change;
+    }
+
+    private async ids(): Promise<number[]> {
+        const json = await this.store.get(IDS_KEY);
+        return json === null ? [] : (JSON.parse(json) as number[]);
     }
 
     private async read(id: number): Promise<StoredTag | null> {
@@ -68,8 +114,11 @@ export class TagCache {
         return json === null ? null : (JSON.parse(json) as StoredTag);
     }
 
-    private write(stored: StoredTag): Promise<void> {
-        return this.store.set(storeKey(stored.tag.id), JSON.stringify(stored));
+    private async write(stored: StoredTag): Promise<void> {
+        const { id } = stored.tag;
+        await this.store.set(storeKey(id), JSON.stringify(stored));
+        const ids = await this.ids();
+        if (!ids.includes(id)) await this.store.set(IDS_KEY, JSON.stringify([...ids, id]));
     }
 
     /** Caches the sheet music in a new file, and returns its key, or null if it couldn't be cached. */

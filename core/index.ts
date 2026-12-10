@@ -23,6 +23,9 @@ export { partsOf } from "./sungParts";
 export type { Part } from "./sungParts";
 export type { CachedTag } from "./tagCache";
 
+/** How long a cached Tag in no Folder and with no Sung Parts stays after it was last opened. */
+const CACHE_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
+
 /** A search result, marked with whether the Singer has Bookmarked it and whether it is in the Repertoire. */
 export interface SearchHit extends TagSummary {
     bookmarked: boolean;
@@ -50,6 +53,11 @@ export interface Core {
      * When barbershoptags.com can't be reached, opens the copy cached on the device instead.
      */
     openTag(id: number): Promise<Tag>;
+    /**
+     * Removes cached Tags, with their sheet music, that are in no Folder, have no Sung Parts and
+     * were last opened more than 30 days ago. The app calls this when it starts.
+     */
+    cleanUpCache(): Promise<void>;
     /** The saved copy of a Tag the Singer has opened, or null if it was never opened. */
     cachedTag(id: number): Promise<CachedTag | null>;
     isBookmarked(id: number): Promise<boolean>;
@@ -145,6 +153,18 @@ export function createCore({ tagSource, store, fileStore, clock }: Ports): Core 
                 throw new Error(`Tag ${id} isn't on barbershoptags.com`);
             }
             return tagCache.refresh(tag);
+        },
+
+        async cleanUpCache() {
+            const [allFolders, repertoireIds] = await Promise.all([
+                folders.all(),
+                sungParts.tagIds(),
+            ]);
+            const kept = new Set([
+                ...allFolders.flatMap((folder) => folder.tagIds),
+                ...repertoireIds,
+            ]);
+            await tagCache.evict(clock.now() - CACHE_LIFETIME_MS, (id) => kept.has(id));
         },
 
         cachedTag,
