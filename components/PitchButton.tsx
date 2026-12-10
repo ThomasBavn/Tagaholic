@@ -9,8 +9,10 @@ import {
     formatTransposition,
     speakTonic,
 } from "@/components/formatKey";
+import { pitchControlsColors } from "@/components/pitchControlsColors";
 import { ThemedText } from "@/components/ThemedText";
 import { justIntonationCents, transposePitch, type Pitch } from "@/core";
+import { usePalette } from "@/hooks/usePalette";
 
 /**
  * Bundled samples, one per tonic, indexed by semitone above C, in equal temperament. They
@@ -44,6 +46,7 @@ const SAMPLES = [
 export function PitchButton({ pitch: keyPitch, transposition }: { pitch: Pitch; transposition: number }) {
     const pitch = transposePitch(keyPitch, transposition);
     const player = useAudioPlayer(SAMPLES[pitch.semitone]);
+    const colors = pitchControlsColors(usePalette());
 
     // Loop the steady sample for as long as the button is held, and tune it: play it a few cents
     // faster or slower, with pitch correction off so the pitch follows the speed (varispeed on
@@ -73,16 +76,16 @@ export function PitchButton({ pitch: keyPitch, transposition }: { pitch: Pitch; 
 
     return (
         <Pressable
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.button, pressed && { backgroundColor: colors.pressed }]}
             onPressIn={() => player.play()}
             onPressOut={() => player.pause()}
             accessibilityRole="button"
             accessibilityLabel={`Pitch: ${speakTonic(pitch.tonic)}, ${describeTransposition(transposition)}`}
             accessibilityHint="Sounds the note while held"
         >
-            <ThemedText style={styles.text}>
+            <ThemedText style={[styles.text, { color: colors.content }]}>
                 {formatTonic(pitch.tonic)}{" "}
-                <ThemedText style={styles.transposition}>({formatTransposition(transposition)})</ThemedText>
+                <ThemedText style={[styles.transposition, { color: colors.content }]}>({formatTransposition(transposition)})</ThemedText>
             </ThemedText>
         </Pressable>
     );
@@ -95,16 +98,11 @@ const styles = StyleSheet.create({
         justifyContent: "center",
         paddingHorizontal: 12,
     },
-    pressed: {
-        opacity: 0.7,
-    },
     text: {
-        color: "#fff",
         fontWeight: "600",
         userSelect: "none",
     },
     transposition: {
-        color: "#fff",
         fontSize: 12,
         fontWeight: "400",
     },
