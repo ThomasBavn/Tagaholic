@@ -1,8 +1,9 @@
 import { Link, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { confirmFolderDeletion } from "@/components/confirmFolderDeletion";
 import { FolderNameDialog } from "@/components/FolderNameDialog";
 import { ThemedText } from "@/components/ThemedText";
 import { ThemedView } from "@/components/ThemedView";
@@ -98,19 +99,9 @@ export default function FoldersScreen() {
     };
 
     const confirmDelete = (folder: FolderSummary) => {
-        Alert.alert(
-            `Delete "${folder.name}"?`,
-            "Its Tags stay in your other Folders and keep their Sung Parts.",
-            [
-                { text: "Cancel", style: "cancel" },
-                {
-                    text: "Delete",
-                    style: "destructive",
-                    onPress: () =>
-                        core.deleteFolder(folder.id).then(reload, (error) => console.error(error)),
-                },
-            ],
-        );
+        confirmFolderDeletion(folder.name)
+            .then((confirmed) => (confirmed ? core.deleteFolder(folder.id).then(reload) : undefined))
+            .catch((error) => console.error(error));
     };
 
     return (
