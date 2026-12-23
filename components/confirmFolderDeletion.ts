@@ -1,6 +1,6 @@
 import { Alert } from "react-native";
 
-export const DELETE_FOLDER_MESSAGE = "Its Tags stay in your other Folders and keep their Sung Parts.";
+import { DELETE_FOLDER_MESSAGE } from "./deleteFolderMessage";
 
 /**
  * Asks the Singer to confirm deleting a Folder, with the phone's own alert.

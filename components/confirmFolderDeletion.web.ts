@@ -1,4 +1,4 @@
-import { DELETE_FOLDER_MESSAGE } from "./confirmFolderDeletion";
+import { DELETE_FOLDER_MESSAGE } from "./deleteFolderMessage";
 
 /** Asks the Singer to confirm deleting a Folder, with the browser's own confirm dialog. */
 export function confirmFolderDeletion(folderName: string): Promise<boolean> {
