@@ -101,7 +101,7 @@ export function AddToFolderSheet({ tagId, onClose }: { tagId: number; onClose: (
                                 onPress={() => toggle(item)}
                                 accessibilityRole="checkbox"
                                 accessibilityLabel={item.name}
-                                accessibilityState={{ checked: item.holdsTag }}
+                                aria-checked={item.holdsTag}
                             >
                                 <IconSymbol
                                     name={item.holdsTag ? "checkmark.square.fill" : "square"}

@@ -170,7 +170,7 @@ function BookmarkButton({
             hitSlop={8}
             accessibilityRole="switch"
             accessibilityLabel="Bookmark"
-            accessibilityState={{ checked: bookmarked }}
+            aria-checked={bookmarked}
         >
             <IconSymbol
                 name={bookmarked ? "bookmark.fill" : "bookmark"}
