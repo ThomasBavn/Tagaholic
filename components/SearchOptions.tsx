@@ -41,7 +41,7 @@ function Choice<T>({
                         }}
                         accessibilityRole="radio"
                         accessibilityLabel={option.label}
-                        accessibilityState={{ checked: selected }}
+                        aria-checked={selected}
                     >
                         <ThemedText style={[styles.chipText, selected && styles.chipTextSelected]}>
                             {option.label}

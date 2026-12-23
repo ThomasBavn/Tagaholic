@@ -38,7 +38,7 @@ export function PartChips({
                         onPress={() => onPress(option)}
                         accessibilityRole={role}
                         accessibilityLabel={option}
-                        accessibilityState={{ checked: selected }}
+                        aria-checked={selected}
                     >
                         <ThemedText style={[styles.chipText, selected && styles.chipTextSelected]}>
                             {option}
